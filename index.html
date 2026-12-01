@@ -1,0 +1,189 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>A2 · PTA Simulator (as in the lab)</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=IBM+Plex+Sans+Arabic:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0f1b2b;--card:#16263a;--line:#24384f;--tx:#e6edf5;--mu:#9fb0c3;--ac:#3fb8a9;--pk:#f2a7b8;--rd:#e5484d;--gn:#3fbf7f;--pn:#c9d6e3}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--tx);font-family:Inter,'IBM Plex Sans Arabic',sans-serif}
+.w{max-width:720px;margin:0 auto;padding:22px 14px 60px}
+h1{font-size:22px;margin:0}.sub{color:var(--mu);font-size:13px;margin:4px 0 14px}
+.ar{font-family:'IBM Plex Sans Arabic';direction:rtl;text-align:right}
+button{font-family:inherit;cursor:pointer;border:1px solid var(--line);background:var(--card);color:var(--tx);border-radius:10px;padding:8px 12px;font-size:14px;transition:background .15s,border-color .15s}
+button:active{transform:scale(.97)}
+.top{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:12px}
+.seg button.on{border-color:var(--ac);color:var(--ac)}
+.hint{background:var(--card);border:1px solid var(--line);border-left:4px solid var(--ac);border-radius:12px;padding:12px 14px;margin-bottom:8px}
+.hs{font-size:12px;color:var(--ac);font-weight:600;letter-spacing:.5px}
+.hd{font-size:17px;margin:6px 0;line-height:1.6}
+.say{display:flex;align-items:center;gap:8px;font-size:15px;color:var(--pk)}
+.say button{padding:4px 10px;font-size:13px}
+.msg{min-height:24px;font-size:14px;margin:6px 0 10px}
+.err{color:var(--rd)}.ok{color:var(--gn)}
+.flash{animation:fl .5s}@keyframes fl{0%,100%{}30%{background:var(--rd);border-color:var(--rd);color:#fff}}
+.good{animation:gd .5s}
+#tone.good #barIn{animation:gb .5s}#tone.flash #barIn{animation:rb .5s}@keyframes gb{30%{stroke:#3fbf7f}}@keyframes rb{30%{stroke:#e5484d}}
+#tone.flash,#tone.good{animation:none}@keyframes gd{30%{background:var(--gn);border-color:var(--gn);color:#06210f}}
+.lbl{font-size:11px;color:var(--mu);margin-bottom:6px;display:flex;align-items:center;gap:6px;letter-spacing:.4px}
+.n{display:inline-flex;width:20px;height:20px;border-radius:50%;background:#b3261e;color:#fff;font-size:11px;font-weight:700;align-items:center;justify-content:center}
+.prep{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-bottom:12px}
+.prep button{font-size:13px;line-height:1.35;padding:10px 6px}
+.opt.on[data-v="Right"]{background:#4a1418!important;border-color:#e5484d!important;color:#ffb3b6!important}
+.opt.on[data-v="Left"]{background:#132a4d!important;border-color:#4a8cff!important;color:#b8d2ff!important}
+.prep button.on,.opt.on{background:#123b3a;border-color:var(--ac);color:#bff3ec}
+.screen{background:#0a1320;border:2px solid #31465f;border-radius:14px;padding:10px;margin-bottom:12px;display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.sc{border-radius:8px;padding:6px 10px;text-align:center}
+.sc .t{font-size:11px;font-weight:600;padding:2px;border-radius:4px;margin-bottom:4px}
+.sc .v{font-size:30px;font-weight:600}
+.sc .s{font-size:11px;color:var(--mu)}
+.panel{background:#1b2c43;border:1px solid var(--line);border-radius:16px;padding:12px}
+.grid4{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-bottom:12px}
+.grp{background:#203554;border-radius:10px;padding:8px}
+.grp .opts{display:flex;gap:6px;flex-wrap:wrap}
+.opt{font-size:13px;padding:6px 9px}
+.bottom{display:grid;grid-template-columns:1.1fr .7fr 1.2fr;gap:10px;align-items:center}
+.dialbox{text-align:center}
+.dial{width:96px;height:96px;border-radius:50%;margin:4px auto 8px;background:#0c1522;border:4px solid #3a5272;position:relative;transition:transform .2s}
+.dial:after{content:'';position:absolute;top:8px;left:50%;width:4px;height:22px;margin-left:-2px;background:#cfd9e6;border-radius:2px}
+.bar{width:56px;height:120px;margin:0 auto;border-radius:30px 30px 30px 30px/60px 60px 30px 30px;background:#0c1522;border:3px solid #3a5272;color:var(--mu);font-size:12px}
+.rock{display:flex;gap:6px;justify-content:center}
+.rock button{font-size:18px;padding:8px 18px}
+.store{margin-top:8px;font-size:12px}
+.pt{display:flex;align-items:center;gap:12px;margin:14px 0}
+.av{width:54px;height:54px;border-radius:50%;background:var(--card);border:2px solid var(--line);display:flex;align-items:center;justify-content:center;font-size:26px;transition:all .2s}
+table{width:100%;border-collapse:collapse;margin-bottom:12px}
+td,th{border:1px solid var(--line);padding:7px;text-align:center;font-size:14px}
+th{color:var(--mu);font-weight:500}
+.dec{display:flex;gap:8px}.dec button{flex:1;font-size:16px;padding:12px}
+.end{background:#12352a;border:1px solid var(--gn);border-radius:12px;padding:14px;margin-top:12px;display:none}
+.small{font-size:12px;color:var(--mu)}
+</style></head><body><div class="w">
+<h1>A2 · PTA Simulator · as in the lab</h1>
+<div class="sub">GSI AudioStar Pro · Channel 1 · threshold: down 10 / up 5 · 1000 → 2000 → 4000 → 8000 → 500 → 250 Hz · normal 0–25 dB · Audiologist RGD</div>
+<div class="top">
+<div class="seg"><button id="mG" class="on">مع مساعدة</button> <button id="mT">اختبار (بدون مساعدة)</button></div>
+<label class="small"><input type="checkbox" id="rnd"> Patient with hearing loss</label>
+<button id="rs">ابدئي من جديد</button>
+</div>
+<div class="hint" id="hint"><div class="hs" id="hs"></div><div class="hd ar" id="hd"></div>
+<div class="say"><span>Say:</span><b id="hy"></b><button id="spk" aria-label="speak">🔊</button></div></div>
+<div class="msg ar" id="msg"></div>
+
+<div class="lbl">BEFORE THE DEVICE · قبل الجهاز</div>
+<div class="prep">
+<button data-a="prep" style="display:none"><span class="small">case history + otoscopy</span></button>
+<button data-a="ins">1 · Instruct<br><span class="small">raise your hand</span></button>
+<button data-a="hp">2 · Headphones<br><span class="small">red R · blue L</span></button>
+</div>
+
+<div class="screen">
+<div class="sc" style="background:#2a1418"><div class="t" style="background:#b3261e">Channel 1</div><div class="v"><span id="db">40</span> <span class="s">dB HL</span></div><div class="s" id="sline">— · — · —</div><div id="earb" style="margin-top:6px;font-size:13px;font-weight:600;border-radius:6px;padding:3px"></div></div>
+<div class="sc" style="background:#13233a"><div class="t" style="background:#2d5f8a">Frequency</div><div class="v"><span id="hz">1000</span> <span class="s">Hz</span></div><div id="resp" style="height:6px;border-radius:3px;margin:6px auto 4px;width:70%;background:#22344c;transition:background .15s"></div><div class="s" id="respt">response</div></div>
+</div>
+
+<div class="panel">
+<div class="grid4">
+<div class="grp"><div class="lbl"><span class="n">1</span>TEST TYPE</div><div class="opts"><button class="opt" data-g="tt" data-v="Tone">Tone</button><button class="opt" data-g="tt" data-v="Speech">Speech</button></div></div>
+<div class="grp"><div class="lbl"><span class="n">2</span>STIMULUS</div><div class="opts"><button class="opt" data-g="st" data-v="Tone">Tone</button><button class="opt" data-g="st" data-v="Warble">Warble</button><button class="opt" data-g="st" data-v="Mic">Mic</button></div></div>
+<div class="grp"><div class="lbl"><span class="n">3</span>TRANSDUCER</div><div class="opts"><button class="opt" data-g="tr" data-v="Phone">Phone</button><button class="opt" data-g="tr" data-v="Bone">Bone</button><button class="opt" data-g="tr" data-v="Insert">Insert</button></div></div>
+<div class="grp"><div class="lbl"><span class="n">4</span>ROUTING</div><div class="opts"><button class="opt" data-g="ro" data-v="Right">Right</button><button class="opt" data-g="ro" data-v="Left">Left</button></div></div>
+</div>
+<div class="bottom">
+<div class="dialbox"><div class="lbl" style="justify-content:center"><span class="n">5</span>INTENSITY</div>
+<div class="dial" id="dial"></div>
+<div class="rock"><button id="dDn" style="font-size:13px">↓ −10<br><span class="small">heard</span></button><button id="dUp" style="font-size:13px">↑ +5<br><span class="small">no response</span></button></div></div>
+<div style="text-align:center"><div class="lbl" style="justify-content:center"><span class="n">7</span>TONE / INTERRUPT</div><button id="tone" aria-label="tone bar" style="background:none;border:none;padding:0;width:70px;height:132px;margin:0 auto;display:block"><svg width="70" height="132" viewBox="0 0 70 132"><path d="M48 12 Q14 66 30 120" fill="none" stroke="#3a5272" stroke-width="30" stroke-linecap="round"/><path id="barIn" d="M48 12 Q14 66 30 120" fill="none" stroke="#0c1522" stroke-width="24" stroke-linecap="round"/><text x="34" y="70" fill="#9fb0c3" font-size="11" text-anchor="middle" transform="rotate(-18 34 70)">press</text></svg></button></div>
+<div style="text-align:center"><div class="lbl" style="justify-content:center"><span class="n">6</span>FREQUENCY</div>
+<div class="rock"><button id="fDn">◀</button><button id="fUp">▶</button></div>
+<button class="store" id="store"><span class="n" style="width:16px;height:16px;font-size:10px">8</span> STORE</button></div>
+</div></div>
+
+<div class="pt"><div class="av" id="av">🧍‍♀️</div><div id="ps" class="small">The patient is waiting</div></div>
+<table><tr><th></th><th>1000</th><th>2000</th><th>4000</th><th>8000</th><th>500</th><th>250</th></tr>
+<tr><th style="color:#ff8a8f">Right</th><td id="R1000"></td><td id="R2000"></td><td id="R4000"></td><td id="R8000"></td><td id="R500"></td><td id="R250"></td></tr>
+<tr><th style="color:#8ab8ff">Left</th><td id="L1000"></td><td id="L2000"></td><td id="L4000"></td><td id="L8000"></td><td id="L500"></td><td id="L250"></td></tr></table>
+<div class="lbl">7 · INTERPRET</div>
+<div class="dec"><button id="pass">Normal (0–25 dB)</button><button id="refer">Hearing loss (&gt;25 dB)</button></div>
+<div class="end ar" id="end"></div>
+</div>
+<script>
+const FR=[125,250,500,750,1000,1500,2000,3000,4000,6000,8000],ORD=[1000,2000,4000,8000,500,250],START=40;
+const W={1000:'One thousand',2000:'Two thousand',4000:'Four thousand',500:'Five hundred',250:'Two fifty',8000:'Eight thousand'};
+const $=id=>document.getElementById(id);let S,guided=true;
+function reset(){const T={};const loss=$('rnd').checked?(Math.random()<.5?'R':'L'):null;
+['R','L'].forEach(e=>ORD.forEach(f=>{T[e+f]=e===loss?[35,40,45,50][Math.floor(Math.random()*4)]:[0,5,10,15,20,25][Math.floor(Math.random()*6)]}));
+S={k:1,tt:'',st:'',tr:'',ro:'',db:START,fi:4,T:T,res:{},ph:'present',last:null,asc:{},prevUp:false,mist:0,log:[]};
+document.querySelectorAll('td').forEach(t=>{t.textContent='';t.style.color=''});$('end').style.display='none';say('');draw()}
+function ear(){return S.ro==='Left'?'L':'R'}
+function cnt(e){return ORD.filter(f=>S.res[e+f]!==undefined).length}
+function tgt(){return ORD[cnt(ear())]}
+function cur(){const k=S.k;
+if(k===0)return['STEP 1 · PREPARE','اسأليها عن سمعها، وافحصي أذنها بالأوتوسكوب','Ask questions. Check the ear.'];
+if(k===1)return['STEP 1 · INSTRUCT','اشرحي لها: تضغط الزر لما تسمع، حتى لو الصوت خفيف','Press the button when you hear a beep, even if it is very soft.'];
+if(k===2)return['STEP 2 · HEADPHONES','الأحمر يمين، الأزرق يسار','Red right. Blue left.'];
+if(k===3)return['STEP 3 · SET · BUTTON 1','Test type ← Tone','Tone.'];
+if(k===4)return['STEP 3 · SET · BUTTON 2','Stimulus ← Tone','Tone.'];
+if(k===5)return['STEP 3 · SET · BUTTON 3','Transducer ← Phone','Phone.'];
+if(k===6)return['STEP 3 · SET · BUTTON 4','Routing ← Right، نبدأ باليمين','Right ear first.'];
+if(k===8){const f=tgt();
+if(FR[S.fi]!==f)return['STEP 4 · BUTTON 6','الأسهم: وصلي التردد لـ '+f+' Hz (طالعي الشاشة)',W[f]];
+if(S.ph==='present')return['STEP 5 · BUTTON 7','اضغطي العصا (أو Interrupt)، وشوفي الاستجابة',W[f]+', '+S.db+' dB.'];
+if(S.ph==='adjust')return['STEP 5 · BUTTON 5',S.last?'سمعت ← انقصي 10 (↓ −10)':'ما سمعت ← زيدي 5 (↑ +5)',S.last?'Heard. Down ten.':'No response. Up five.'];
+if(S.ph==='store')return['STEP 6 · BUTTON 8','استجابت مرتين على '+S.db+' dB وأنتِ طالعة = هذي العتبة. اضغطي STORE','Threshold '+S.db+' dB. Store.']}
+if(k===9)return['STEP 6 · BUTTON 4','اليمين خلص. Routing ← Left','Now the left ear.'];
+if(k===10)return['STEP 7 · INTERPRET','شوفي الجدول: كل العتبات من 0 إلى 25؟','Normal: 0 to 25 dB.'];
+return['DONE','خلصتي الفحص','']}
+function draw(){const c=cur();
+$('hs').textContent=c[0];$('hd').textContent=guided?c[1]:'وش الخطوة الجاية؟';$('hy').textContent=guided?c[2]:'…';
+$('db').textContent=S.db;$('hz').textContent=FR[S.fi];
+$('sline').textContent=(S.st||'—')+' · '+(S.ro||'—')+' · '+(S.tr||'—');
+const eb=$('earb');if(S.ro==='Right'){eb.textContent='🔴 Right ear · red phone';eb.style.background='#4a1418';eb.style.color='#ffb3b6'}else if(S.ro==='Left'){eb.textContent='🔵 Left ear · blue phone';eb.style.background='#132a4d';eb.style.color='#b8d2ff'}else{eb.textContent='';eb.style.background='none'}
+$('dial').style.transform='rotate('+((S.db-40)*6)+'deg)';
+document.querySelectorAll('[data-g]').forEach(b=>b.classList.toggle('on',S[b.dataset.g]===b.dataset.v));
+document.querySelectorAll('[data-a]').forEach((b,i)=>b.classList.toggle('on',S.k>i))}
+function say(t,cls){$('msg').textContent=t;$('msg').className='msg ar '+(cls||'')}
+function bad(el,why){S.mist++;S.log.push(why);el.classList.remove('flash');void el.offsetWidth;el.classList.add('flash');say('✗ '+why,'err')}
+function good(el,t){el.classList.remove('good');void el.offsetWidth;el.classList.add('good');say(t||'','ok')}
+function need(){return 'المطلوب: '+cur()[1]}
+document.querySelectorAll('[data-a]').forEach((b,i)=>b.onclick=()=>{if(S.k===i){S.k++;good(b,'✓');draw()}else bad(b,S.k>i?'سويتيها قبل. '+need():'مو الحين. '+need())});
+document.querySelectorAll('[data-g]').forEach(b=>b.onclick=()=>{const g=b.dataset.g,v=b.dataset.v,k=S.k;
+const exp={3:['tt','Tone'],4:['st','Tone'],5:['tr','Phone'],6:['ro','Right'],9:['ro','Left']}[k];
+if(exp&&exp[0]===g&&exp[1]===v){S[g]=v;if(k===6||k===9){S.k=8;S.db=START;S.ph='present';S.asc={};S.prevUp=false}else S.k=k+1;good(b,'✓');draw();return}
+if(k<3){bad(b,'قبل الجهاز: التعليمات والسماعات أول');return}
+if(g==='tt'&&v!=='Tone'||g==='st'&&v!=='Tone'||g==='tr'&&v!=='Phone'){bad(b,'الفحص بالسماعات: '+(g==='tr'?'Phone':'Tone'));return}
+if(g==='ro'&&v==='Left'&&k<9){bad(b,'خلصي الأذن اليمين أول');return}
+bad(b,need())});
+function dial(d){const el=$('dial');
+if(S.k!==8||S.ph!=='adjust'){bad(el,S.k===8&&S.ph==='present'?'قدّمي الصوت أول (العصا)، بعدين غيري الشدة':need());return}
+const want=S.last?-10:5;if(d!==want){bad(el,S.last?'سمعت، يعني تنقصين 10 (مو تزيدين)':'ما سمعت، يعني تزيدين 5');return}
+S.prevUp=d>0;S.db=Math.max(-10,Math.min(120,S.db+d));S.ph='present';good(el,(d<0?'↓ ':'↑ ')+S.db+' dB');draw()}
+$('dDn').onclick=()=>dial(-10);$('dUp').onclick=()=>dial(5);
+function freq(d){if(S.k!==8||S.ph!=='present'||Object.keys(S.asc).length&&FR[S.fi]===tgt()){bad($('fUp'),S.k===8&&S.ph!=='present'?need():S.k===8?'خلصي هذا التردد أول (لين تلقين العتبة وتضغطين STORE)':'مو الحين. '+need());return}
+S.fi=Math.max(0,Math.min(FR.length-1,S.fi+d));say('');draw()}
+$('fDn').onclick=()=>freq(-1);$('fUp').onclick=()=>freq(1);
+$('store').onclick=()=>{const b=$('store');if(S.k!==8||S.ph!=='store'){bad(b,'لسه ما لقيتي العتبة: لازم تستجيب مرتين على نفس الشدة وأنتِ طالعة');return}
+const e=ear(),f=tgt();S.res[e+f]=S.db;const c=$(e+f);c.textContent=(e==='R'?'O ':'X ')+S.db;c.style.color=e==='R'?'#ff8a8f':'#8ab8ff';
+good(b,'✓ Stored: '+f+' Hz = '+S.db+' dB');S.asc={};S.prevUp=false;S.db=START;S.ph='present';
+if(cnt(e)===ORD.length)S.k=(e==='R'?9:10);else say('✓ Stored. التردد الجاي يبدأ من '+START+' dB','ok');draw()};
+$('tone').onclick=()=>{const b=$('tone');
+if(S.k!==8){bad(b,S.k<8?'مو الحين. '+need():need());return}
+if(S.ph==='adjust'){bad(b,'غيري الشدة أول: سمعت ↓ −10 · ما سمعت ↑ +5');return}
+if(S.ph==='store'){bad(b,'لقيتي العتبة. اضغطي STORE');return}
+const e=ear(),f=tgt();if(FR[S.fi]!==f){bad(b,FR[S.fi]+' Hz مو التردد المطلوب. وصلي لـ '+f+' Hz');return}
+const heard=S.db>=S.T[e+f];S.last=heard;const av=$('av');
+if(heard){$('resp').style.background='#3fbf7f';$('respt').textContent='patient response';$('respt').style.color='#3fbf7f';av.textContent='🙋‍♀️';av.style.borderColor='var(--gn)';$('ps').textContent='Response at '+S.db+' dB'}
+else{av.textContent='🧍‍♀️';av.style.borderColor='var(--rd)';$('ps').textContent='No response at '+S.db+' dB'}
+setTimeout(()=>{$('resp').style.background='#22344c';$('respt').textContent='response';$('respt').style.color='';av.textContent='🧍‍♀️';av.style.borderColor='var(--line)';$('ps').textContent='The patient is waiting'},1300);
+if(heard&&S.prevUp){S.asc[S.db]=(S.asc[S.db]||0)+1;if(S.asc[S.db]>=2){S.ph='store';good(b,'✓ مرتين على '+S.db+' dB وأنتِ طالعة');draw();return}}
+S.ph='adjust';good(b,heard?'✓ سمعت'+(S.prevUp?' (استجابة طالعة '+S.asc[S.db]+'/2)':''):'✗ ما سمعت');draw()};
+function decide(p){const el=p?$('pass'):$('refer');
+if(S.k!==10){bad(el,'افحصي كل الترددات في الأذنين أول');return}
+const all=Object.values(S.res).every(x=>x<=25);
+if(p!==all){bad(el,all?'كل العتبات من 0 إلى 25، يعني طبيعي':'فيه عتبة أعلى من 25، يعني مو طبيعي');return}
+S.k=11;good(el);draw();const e=$('end');e.style.display='block';
+e.innerHTML='<b>'+(S.mist===0?'ممتاز! بدون ولا غلطة 🎉':'خلصتي بـ '+S.mist+' غلطات')+'</b><br>'+(all?'النتيجة: <b>سمع طبيعي</b>':'النتيجة: <b>فيه ضعف سمع</b>')+'<br><span dir="ltr" style="unicode-bidi:isolate;display:inline-block">Say: “'+(all?'All thresholds are between 0 and 25 dB HL: normal hearing.':'Some thresholds are above 25 dB HL: hearing loss.')+'”</span>'+
+(S.log.length?'<div class="small" style="margin-top:8px">أخطاؤك:<br>• '+[...new Set(S.log)].slice(0,6).join('<br>• ')+'</div>':'')}
+$('pass').onclick=()=>decide(true);$('refer').onclick=()=>decide(false);
+$('spk').onclick=()=>{try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(cur()[2]);u.lang='en-US';u.rate=.85;speechSynthesis.speak(u)}catch(x){}};
+$('mG').onclick=()=>{guided=true;$('mG').classList.add('on');$('mT').classList.remove('on');draw()};
+$('mT').onclick=()=>{guided=false;$('mT').classList.add('on');$('mG').classList.remove('on');draw()};
+$('rs').onclick=reset;$('rnd').onchange=reset;reset();
+</script></body></html>
